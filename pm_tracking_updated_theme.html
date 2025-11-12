@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM Tracking</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f6f8;
+    }
+    header {
+        background-color: #007BFF;
+        color: white;
+        text-align: center;
+        padding: 1rem;
+        font-size: 1.5rem;
+    }
+    nav {
+        display: flex;
+        justify-content: center;
+        background-color: #e9ecef;
+        padding: 0.5rem;
+    }
+    nav button {
+        background-color: #007BFF;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        margin: 0 0.5rem;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background-color 0.3s ease;
+    }
+    nav button:hover {
+        background-color: #0056b3;
+    }
+    .container {
+        padding: 1rem;
+    }
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    input, select {
+        width: 100%;
+        padding: 0.5rem;
+        margin-top: 0.25rem;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+    #addItemBtn {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background-color 0.3s ease;
+    }
+    #addItemBtn:hover {
+        background-color: #218838;
+    }
+    .card-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .card {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        padding: 1rem;
+        width: calc(100% - 2rem);
+    }
+    @media(min-width:600px){
+        .card {
+            width: calc(50% - 2rem);
+        }
+    }
+    @media(min-width:900px){
+        .card {
+            width: calc(33.333% - 2rem);
+        }
+    }
+    .card h3 {
+        margin: 0 0 0.5rem 0;
+        color: #007BFF;
+    }
+    .card p {
+        margin: 0.25rem 0;
+    }
+    .card select {
+        margin-top: 0.5rem;
+    }
+    .card button {
+        margin-top: 0.5rem;
+        margin-right: 0.5rem;
+        padding: 0.4rem 0.8rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: background-color 0.3s ease;
+    }
+    .validate-btn {
+        background-color: #17a2b8;
+        color: white;
+    }
+    .validate-btn:hover {
+        background-color: #117a8b;
+    }
+    .remove-btn {
+        background-color: #dc3545;
+        color: white;
+    }
+    .remove-btn:hover {
+        background-color: #c82333;
+    }
+    .update-btn {
+        background-color: #ffc107;
+        color: black;
+    }
+    .update-btn:hover {
+        background-color: #e0a800;
+    }
+</style>
+</head>
+<body>
+<header>PM Tracking</header>
+<nav>
+    <button onclick="showPage('main')">Main Page</button>
+    <button onclick="showPage('history')">History Page</button>
+</nav>
+<div class="container" id="mainPage">
+    <h2>Add Item</h2>
+    <div class="form-group">
+        <label for="itemName">Name:</label>
+        <input type="text" id="itemName">
+    </div>
+    <div class="form-group">
+        <label for="itemLocation">Location:</label>
+        <input type="text" id="itemLocation">
+    </div>
+    <div class="form-group">
+        <label for="itemMonth">Month:</label>
+        <select id="itemMonth">
+            <option value="">Select Month</option>
+            <option>January</option>
+            <option>February</option>
+            <option>March</option>
+            <option>April</option>
+            <option>May</option>
+            <option>June</option>
+            <option>July</option>
+            <option>August</option>
+            <option>September</option>
+            <option>October</option>
+            <option>November</option>
+            <option>December</option>
+        </select>
+    </div>
+    <button id="addItemBtn" onclick="addItem()">Add Item</button>
+    <div class="card-container" id="mainCards"></div>
+</div>
+<div class="container" id="historyPage" style="display:none;">
+    <h2>History</h2>
+    <div class="card-container" id="historyCards"></div>
+</div>
+<script>
+    let mainItems = JSON.parse(localStorage.getItem('mainItems')) || [];
+    let historyItems = JSON.parse(localStorage.getItem('historyItems')) || [];
+
+    function showPage(page) {
+        document.getElementById('mainPage').style.display = page === 'main' ? 'block' : 'none';
+        document.getElementById('historyPage').style.display = page === 'history' ? 'block' : 'none';
+    }
+
+    function saveData() {
+        localStorage.setItem('mainItems', JSON.stringify(mainItems));
+        localStorage.setItem('historyItems', JSON.stringify(historyItems));
+    }
+
+    function renderMain() {
+        const container = document.getElementById('mainCards');
+        container.innerHTML = '';
+        mainItems.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <h3>${item.name}</h3>
+                <p>Location: ${item.location}</p>
+                <p>Month: ${item.month}</p>
+                <button class="validate-btn" onclick="validateItem(${index})">Validate</button>
+                <button class="remove-btn" onclick="removeMainItem(${index})">Remove</button>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('historyCards');
+        container.innerHTML = '';
+        historyItems.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <h3>${item.name}</h3>
+                <p>Location: ${item.location}</p>
+                <p>Current Month: ${item.month}</p>
+                <select id="historyMonth${index}">
+                    <option ${item.month==='January'?'selected':''}>January</option>
+                    <option ${item.month==='February'?'selected':''}>February</option>
+                    <option ${item.month==='March'?'selected':''}>March</option>
+                    <option ${item.month==='April'?'selected':''}>April</option>
+                    <option ${item.month==='May'?'selected':''}>May</option>
+                    <option ${item.month==='June'?'selected':''}>June</option>
+                    <option ${item.month==='July'?'selected':''}>July</option>
+                    <option ${item.month==='August'?'selected':''}>August</option>
+                    <option ${item.month==='September'?'selected':''}>September</option>
+                    <option ${item.month==='October'?'selected':''}>October</option>
+                    <option ${item.month==='November'?'selected':''}>November</option>
+                    <option ${item.month==='December'?'selected':''}>December</option>
+                </select>
+                <button class="update-btn" onclick="updateItem(${index})">Update</button>
+                <button class="remove-btn" onclick="removeHistoryItem(${index})">Remove</button>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function addItem() {
+        const name = document.getElementById('itemName').value.trim();
+        const location = document.getElementById('itemLocation').value.trim();
+        const month = document.getElementById('itemMonth').value;
+        if(name && location && month) {
+            mainItems.push({name, location, month});
+            saveData();
+            renderMain();
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemLocation').value = '';
+            document.getElementById('itemMonth').value = '';
+        } else {
+            alert('Please fill all fields');
+        }
+    }
+
+    function validateItem(index) {
+        const item = mainItems.splice(index, 1)[0];
+        historyItems.push(item);
+        saveData();
+        renderMain();
+        renderHistory();
+    }
+
+    function removeMainItem(index) {
+        mainItems.splice(index, 1);
+        saveData();
+        renderMain();
+    }
+
+    function updateItem(index) {
+        const newMonth = document.getElementById('historyMonth'+index).value;
+        const item = historyItems.splice(index, 1)[0];
+        item.month = newMonth;
+        mainItems.push(item);
+        saveData();
+        renderMain();
+        renderHistory();
+    }
+
+    function removeHistoryItem(index) {
+        historyItems.splice(index, 1);
+        saveData();
+        renderHistory();
+    }
+
+    renderMain();
+    renderHistory();
+</script>
+</body>
+</html>
